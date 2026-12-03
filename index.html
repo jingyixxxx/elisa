@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELISA 操作流程</title>
+  <style>
+    :root {
+      --sidebar: #17243a;
+      --sidebar-soft: #243550;
+      --accent: #6c8cff;
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --text: #202a3b;
+      --muted: #718096;
+      --line: #e7ebf2;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .app { min-height: 100vh; }
+    .sidebar {
+      width: 250px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      background: var(--sidebar);
+      color: white;
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      transition: transform .25s ease;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 10px 30px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+    .brand-mark {
+      width: 50px; height: 40px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: var(--accent); font-weight: 800; font-size: 19px;
+    }
+    .brand strong { display: block; font-size: 16px; letter-spacing: .5px; }
+    .brand small { color: #aab7cc; font-size: 11px; }
+    .nav-title {
+      color: #8494ad; font-size: 10px; letter-spacing: 1.5px;
+      padding: 27px 12px 10px;
+    }
+    .nav a {
+      display: flex; align-items: center; gap: 13px;
+      color: #c5cfde; text-decoration: none;
+      padding: 12px 13px; border-radius: 10px;
+      margin: 3px 0; font-size: 14px; transition: .2s;
+    }
+    .nav a:hover, .nav a.active {
+      color: white; background: var(--sidebar-soft);
+    }
+    .nav a.active { box-shadow: inset 3px 0 var(--accent); }
+    .nav-icon { width: 20px; text-align: center; font-size: 16px; }
+    .sidebar-bottom {
+      margin-top: auto; padding: 16px 12px 4px;
+      color: #8494ad; font-size: 12px; line-height: 1.7;
+    }
+    .main { margin-left: 250px; min-height: 100vh; }
+    .topbar {
+      height: 76px; background: rgba(255,255,255,.9);
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 38px; position: sticky; top: 0; z-index: 5;
+      backdrop-filter: blur(12px);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .topbar h1 { font-size: 17px; margin: 0; font-weight: 700; }
+    .breadcrumb { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #e4eaff; color: #526fda; display: grid; place-items: center;
+      font-weight: 700; font-size: 13px;
+    }
+    .menu-btn {
+      display: none; border: 0; background: transparent;
+      font-size: 23px; cursor: pointer; color: var(--text);
+    }
+    .content { max-width: 1250px; padding: 36px 38px 60px; margin: auto; }
+    .welcome {
+      display: flex; justify-content: space-between; align-items: end;
+      gap: 20px; margin-bottom: 27px;
+    }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; }
+    .welcome h2 { margin: 8px 0 7px; font-size: clamp(24px, 3vw, 31px); }
+    .welcome p { margin: 0; color: var(--muted); font-size: 14px; }
+    .date-pill {
+      background: white; border: 1px solid var(--line); border-radius: 10px;
+      padding: 10px 14px; color: var(--muted); font-size: 12px; white-space: nowrap;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 17px; margin-bottom: 22px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 15px; padding: 21px;
+      box-shadow: 0 5px 18px rgba(28,45,80,.035);
+    }
+    .stat-label { color: var(--muted); font-size: 13px; margin: 0px 0 5px;}
+    .stat-value { font-size: 15px; font-weight: 750; margin: 10px 0 5px; }
+    .stat-note { color: #36a17a; font-size: 11px; }
+    .section-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; }
+    .section-heading {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 17px;
+    }
+    .section-heading h3 { margin: 0; font-size: 16px; }
+    .section-heading span { color: var(--muted); font-size: 11px; }
+    .placeholder-chart {
+      height: 210px; border-radius: 10px;
+      background: linear-gradient(180deg, #f8faff, #fff);
+      border: 1px dashed #d8e0ef; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; color: #8a98ae; gap: 8px;
+      text-align: center; font-size: 12px;
+    }
+    .placeholder-chart b { font-size: 28px; color: #aab9e8; }
+    .activity { display: flex; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .activity:last-child { border-bottom: 0; padding-bottom: 0; }
+    .activity-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex: 0 0 auto; }
+    .activity strong { display: block; font-size: 12px; margin-bottom: 4px; }
+    .activity small { color: var(--muted); font-size: 11px; }
+    .wide-card { margin-top: 18px; }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; }
+    th, td { padding: 13px 10px; text-align: left; border-bottom: 1px solid var(--line); font-size: 12px; }
+    th { color: var(--muted); font-weight: 600; }
+    td { color: #445066; }
+    .status { padding: 5px 9px; border-radius: 20px; font-size: 10px; background: #eaf7f1; color: #29956b; }
+    .status.pending { background: #fff4df; color: #b98225; }
+    .content-section { scroll-margin-top: 95px; }
+    footer { color: #98a2b3; font-size: 11px; text-align: center; padding: 35px 0 0; }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: 10px 0 30px rgba(0,0,0,.18); }
+      .main { margin-left: 0; }
+      .menu-btn { display: inline-block; }
+      .topbar { padding: 0 22px; }
+      .content { padding: 28px 22px 45px; }
+    }
+    @media (max-width: 650px) {
+      .stats { grid-template-columns: 1fr; gap: 11px; }
+      .section-grid { grid-template-columns: 1fr; }
+      .welcome { align-items: start; flex-direction: column; }
+      .date-pill { display: none; }
+      .topbar h1 { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">SOP</div>
+        <div><strong>ELISA</strong><small>操作流程</small></div>
+      </div>
+      <div class="nav-title">主選單 / MENU</div>
+      <nav class="nav">
+        <a class="active" href="#overview"><span class="nav-icon">▦</span>總覽首頁</a>
+        <a href="#activities"><span class="nav-icon">ⓘ</span>參數設定</a>
+        <a href="#protocol"><span class="nav-icon">◷</span>實驗步驟</a>
+        <a href="#notice"><span class="nav-icon">▣</span>注意事項</a>
+        <a href="#principle"><span class="nav-icon">▤</span>ELISA 類型</a>
+      </nav>
+      <div class="sidebar-bottom">2026/12編輯</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuBtn" aria-label="開啟側邊欄">☰</button>
+          <div><h1>操作手冊</h1><div class="breadcrumb">首頁　/　總覽</div></div>
+        </div>
+        <div class="avatar" title="使用者">U</div>
+      </header>
+
+      <div class="content">
+        <section class="welcome content-section" id="overview">
+          <div>
+            <div class="eyebrow">實驗流程</div>
+            <h2>ELISA</h2>
+            <p></p>
+          </div>
+          <div class="date-pill" id="today">📅 載入日期中</div>
+        </section>
+
+        <div class="section-grid">
+          <section class="card content-section" id="analytics">
+            <div class="section-heading"><h3>數據分析</h3><span>DATA OVERVIEW</span></div>
+            <div class="placeholder-chart">
+                <img src="https://hudsonlabautomation.com/wp-content/uploads/2022/08/ELISA-Microplate-Reader-Principle-and-Uses-1-1024x455.jpg" alt="圖片說明文字" width="100%" height="100%">
+            </div>
+          </section>
+          <section class="card content-section" id="activities">
+            <div class="section-heading"><h3>參數設定</h3><span>SETTINGS</span></div>
+            <div class="activity"><i class="activity-dot"></i><div><strong>TMB</strong><small>450nm</small></div></div>
+            <div class="activity"><i class="activity-dot" style="background:#40b99a"></i><div><strong>定蛋白(reagent)</strong><small>595nm</small></div></div>
+            <div class="activity"><i class="activity-dot" style="background:#e6ad52"></i><div><strong>MTT assay</strong><small>570nm</small></div></div>
+            <div class="activity"><i class="activity-dot" style="background:#a58be8"></i><div><strong>DPPH assay</strong><small>517nm</small></div></div>
+          </section>
+        </div>
+
+        <section class="card wide-card content-section" id="protocol">
+          <div class="section-heading status"><h3>實驗步驟</h3><span>PROTOCOL</span></div>
+          <div class="activity:last-child">最常見的是夾心式 ELISA（Sandwich ELISA），標準操作流程以夾心式 ELISA為例</div>
+          
+            <p class="activity strong">
+                1. 實驗準備
+            </p>
+            <p style="color:var(--muted);font-size:13px;line-height:1.9;margin:0">
+                • 配製緩衝液：0.05% Tween-20 in PBS，即 PBST洗滌緩衝液<br>
+                • 處理樣本與標準品：血清、血漿或細胞上清液先離心去除雜質，再依預估濃度稀釋；將標準品做系列稀釋（並設空白/陰性對照）。<br>
+            </p>   
+            <p class="activity strong">
+                2. Coating
+            </p>
+            <p style="color:var(--muted);font-size:13px;line-height:1.9;margin:0">
+                • 每孔加入約 100 µL 稀釋好的抗體或抗原。<br>
+                • 封膜後，於 4°C 靜置過夜（12–16 小時），或 37°C 孵育 1–2 小時<br>
+            </p>
+            <p class="activity strong">
+                3. Washing
+            </p>   
+            <p style="color:var(--muted);font-size:13px;line-height:1.9;margin:0">
+                • 倒出或吸除孔內液體，每孔加入約 200–300 µL 洗滌緩衝液，靜置片刻後移除。<br>
+                • 重複洗滌 3–5 次，最後去除殘餘液體，並立即進行下一步以免孔板乾燥增加背景。<br>
+            </p>
+            <p class="activity strong">
+                4. Blocking
+            </p>
+            <p style="color:var(--muted);font-size:13px;line-height:1.9;margin:0">
+                • 每孔加入約 200 µL 阻斷液，封蓋未結合的空位以減少非特異性結合。<br>
+                • 室溫孵育 1–2 小時（或 37°C 孵育 1 小時），完成後再依上述方式洗滌。<br>
+            </p>
+            <p class="activity strong">
+                5. 加入樣品與標準品（Sample & Standard Incubation）
+            </p>
+            <p style="color:var(--muted);font-size:13px;line-height:1.9;margin:0">
+                • 每孔加入約 100 µL 稀釋好的標準品與待測樣本，建議做重複孔。<br>
+                • 封膜後於室溫或 37°C 孵育 1–2 小時（部分流程可 4°C 過夜），隨後洗滌 3–5 次。<br>
+            </p>
+            <p class="activity strong">
+                6. 加入檢測抗體與酵素結合物
+            </p>
+            <p style="color:var(--muted);font-size:13px;line-height:1.9;margin:0">
+                • 依試劑盒說明加入檢測抗體（若為直接標記酵素可一次完成；若為生物素標記或間接法，則需分步加入檢測抗體與酵素結合物，如 Streptavidin-HRP 或酵素標記二抗）。<br>
+                • 孵育對應時間後，徹底洗滌 3–5 次以洗掉未結合的酵素分子。<br>
+            </p>
+            <p class="activity strong">
+                7. 呈色、終止與讀值
+            </p>
+            <p style="color:var(--muted);font-size:13px;line-height:1.9;margin:0">
+                • 每孔加入酵素受質溶液（TMB），避光至出現明顯梯度顏色變化。<br>
+                • 加入終止液（H2SO4）停止反應。<br>
+                • 盡快使用ELISA Reader在指定波長（TMB 常用 450 nm）讀取吸光值（OD 值），再以標準曲線換算樣本濃度。<br>
+            </p>
+        </section>
+
+        <section class="card wide-card content-section" id="notice">
+          <div class="section-heading status pending"><h3>注意事項</h3><span>NOTICE</span></div>
+          <p class="activity strong">
+            1. 實驗前準備與試劑確認
+            </p>
+            <p style="color:var(--muted);font-size:13px;line-height:1.9;margin:0">
+                • 確認檢測類型：先分清楚是夾心式（Sandwich，通常濃度越高訊號越強）還是競爭式（Competitive，濃度越高訊號越弱），避免判讀或操作搞混。<br>
+                • 試劑回溫與效期：使用前先核對效期，並將試劑盒與所需液體移至室溫平衡約 20–30 分鐘。<br>
+                • 避免干擾物質：含 HRP 標記的系統要避免疊氮鈉（sodium azide）污染；含 AP（鹼性磷酸酶）的系統則注意避免磷酸鹽干擾。<br>
+            </p>
+                
+            <p class="activity strong">
+                2. 樣本處理與稀釋
+            </p>
+            <p style="color:var(--muted);font-size:13px;line-height:1.9;margin:0">
+                • 保持樣本清澈：盡量避免溶血、高血脂、沉澱或細菌污染，必要時先離心取上清。<br>
+                • 減少反覆凍融：目標蛋白容易降解，分裝保存並避免反覆凍融。<br>
+                • 預估稀釋倍數：高濃度樣本需先稀釋到標準曲線線性範圍內，最後計算濃度時記得乘回稀釋倍數。<br>
+            </p>
+            <p class="activity strong">
+                3. 加樣與溫育細節
+            </p>   
+            <p style="color:var(--muted);font-size:13px;line-height:1.9;margin:0">
+                • 精準移除餘液、避免氣泡：吸吐液體要穩定，槍頭避免觸碰孔底或孔壁刮傷包被層；產生氣泡會影響吸光值判讀。<br>
+                • 控制加樣速度與順序：大批樣本建議使用多道微量分注器，並依說明書順序加入標準品、樣本與偵測試劑，避免孔間反應時間差過大。<br>
+                • 設複孔與標準曲線：每次實驗建議重做標準曲線，樣本與標準品盡量做複孔（例如雙複孔），複孔間吸光值差異通常控制在 20% 以內較理想。<br>
+                • 注意溫育條件：依說明書控制溫度與時間，必要時加封膜防止液體蒸發。<br>
+            </p>
+            <p class="activity strong">
+                4. 洗滌與顯色判讀
+            </p>
+            <p style="color:var(--muted);font-size:13px;line-height:1.9;margin:0">
+                • 確實洗滌、避免乾涸：每次洗滌通常 3～5 次，洗液要加滿孔位並拍乾殘留液，但孔內不能長時間處於乾燥狀態，否則容易拉高背景值。<br>
+                • 避光顯色與及時終止：加入 TMB 等受質後注意避光反應，時間到立刻加入終止液，並在規定時間內完成讀板（例如常見 450 nm）。<br>
+            </p>
+        </section>
+
+        <section class="stats wide-card" aria-label="資訊摘要" id="principle">
+          <article class="card">
+            <div class="stat-label">ELISA 是什麼？</div><div class="stat-value">抗原－抗體專一性結合</div>
+            <div class="stat-note">是一種利用「抗原－抗體專一性結合」來偵測蛋白質、細胞激素、荷爾蒙、抗體等分子的技術。</div>
+          </article>
+          <article class="card">
+            <div class="stat-label">核心概念</div>
+            <div class="stat-note" style="color:#c58b32">1.抗體專一性辨識目標蛋白</div>
+            <div class="stat-note" style="color:#c58b32">2.利用酵素產生顏色反應</div>
+            <div class="stat-note" style="color:#c58b32">3.以吸光值定量蛋白濃度</div>
+
+
+
+          </article>
+          <article class="card">
+            <div class="stat-label">常用於</div>
+            <div class="stat-note">1.發炎因子（IL-6、TNF-α）</div>
+            <div class="stat-note">2.氧化壓力相關蛋白</div>
+            <div class="stat-note">3.Ferroptosis 相關 marker</div>
+            <div class="stat-note">4.荷爾蒙</div>
+            <div class="stat-note">5.病毒抗體</div>
+            <div class="stat-note">6.血清蛋白定量</div>
+          </article>
+        </section>
+
+        <div class="section-grid">
+          <section class="card content-section">
+            <div class="section-heading"><h3>ELISA 類型</h3></div>
+            <div class="placeholder-chart">
+                <img src="https://dichbio.com/wp-content/uploads/2023/05/%E5%9B%BE%E7%89%87-1.png" alt="圖片說明文字" width="100%" height="100%">
+            </div>
+          </section>
+          <section class="card content-section" id="activities">
+            <div class="activity"><i class="activity-dot"></i><div><strong>直接法</strong><small>使用一種一級抗體</small></div></div>
+            <div class="activity"><i class="activity-dot" style="background:#40b99a"></i><div><strong>間接法</strong><small>一級抗體與酵素標記的二級抗體</small></div></div>
+            <div class="activity"><i class="activity-dot" style="background:#e6ad52"></i><div><strong>夾心法</strong><small>將抗體固定在固體表面上</small></div></div>
+            <div class="activity"><i class="activity-dot" style="background:#a58be8"></i><div><strong>競爭法</strong><small>用於檢測半抗原或小分子抗原</small></div></div>
+          </section>
+        </div>
+
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const menuBtn = document.getElementById('menuBtn');
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+
+    document.querySelectorAll('.nav a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.nav a').forEach(item => item.classList.remove('active'));
+        link.classList.add('active');
+        sidebar.classList.remove('open');
+      });
+    });
+
+    document.getElementById('today').textContent =
+      '📅 ' + new Intl.DateTimeFormat('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
+  </script>
+</body>
+</html>
